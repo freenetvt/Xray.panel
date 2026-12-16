@@ -424,7 +424,7 @@ http://45.12.33.10:8080#UK-HTTP
                 ? allServers.filter(s => typeof s.ping === 'number')
                 : allServers;
             if (!list.length) return showToast('کانفیگ دارای پینگ پیدا نشد');
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شدند`);
+            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ دارای پینگ کپی شدند`);
         }
 
         function copyListConfigs() {
@@ -658,10 +658,10 @@ http://45.12.33.10:8080#UK-HTTP
             lucide.createIcons();
         }
 
-        async function measureSingleHost(hostPort, timeoutMs = 2500) {
-            const parts = hostPort.split(':');
-            const host = parts[0];
-            const port = parts[1] || '443';
+        async function measureSingleHost(hostPort, timeoutMs = 1800) {
+            const parts = String(hostPort || '').split(':');
+            const host = (parts[0] || '').trim();
+            const port = (parts[1] || '443').trim();
             if (!host || host === 'host' || host === 'unknown') return false;
 
             const start = performance.now();
@@ -698,19 +698,21 @@ http://45.12.33.10:8080#UK-HTTP
 
             let completed = 0;
             let healthy = 0;
-
-            const concurrency = 4;
+            const concurrency = 25;
             let index = 0;
 
             async function worker() {
                 while (index < activeList.length) {
                     const srv = activeList[index++];
-                    const res = await measureSingleHost(srv.hostPort, 2200);
+                    const res = await measureSingleHost(srv.hostPort, 1800);
                     srv.ping = res;
                     completed++;
                     if (typeof res === 'number') healthy++;
-                    statusText.textContent = `تست شده: ${completed} از ${activeList.length} (سالم: ${healthy})`;
-                    renderServersList();
+
+                    if (completed % 20 === 0 || completed === activeList.length) {
+                        statusText.textContent = `تست شده: ${completed} از ${activeList.length} (سالم: ${healthy})`;
+                        renderServersList();
+                    }
                 }
             }
 
