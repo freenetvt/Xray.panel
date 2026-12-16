@@ -354,7 +354,9 @@
         lucide.createIcons();
 
         const CONFIG_SOURCES = ['./sub.txt'];
-        const HEALTHY_COPY_URL = './healthy/healthy_configs.json';
+        const HEALTHY_JSON_URL = './healthy/healthy_configs.json';
+        const PING_JSON_URL = './ping_results.json';
+        const SESSION_HEALTHY_KEY = 'freenetvt_session_healthy_v1';
         const SECURE_PROTOS = ['vmess', 'ss', 'vless', 'trojan'];
         const PUBLIC_PROTOS = ['http', 'https', 'socks4', 'socks5'];
 
@@ -373,6 +375,68 @@ http://45.12.33.10:8080#UK-HTTP
         let activeList = [];
         let onlyHealthyMode = false;
         let favorites = JSON.parse(localStorage.getItem('freenetvt_xray_favs') || '[]');
+
+        function isValidConfigLine(line) {
+            if (typeof line !== 'string') return false;
+            const s = line.trim();
+            if (!s || s.includes('\n') || s.includes('\r')) return false;
+            return /^(vmess|vless|trojan|ss|ssr|hysteria2?|tuic|wg|wireguard|socks[45]?|https?):\/\/\S+$/i.test(s);
+        }
+
+        function clearSessionHealthy() {
+            try {
+                sessionStorage.removeItem(SESSION_HEALTHY_KEY);
+            } catch (_) {}
+        }
+
+        function getSessionHealthy() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_HEALTHY_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map(u => String(u || '').trim()).filter(isValidConfigLine);
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveSessionHealthy(healthyUris) {
+            const cleanList = Array.from(
+                new Set(
+                    (Array.isArray(healthyUris) ? healthyUris : [])
+                        .map(u => String(u || '').trim())
+                        .filter(isValidConfigLine)
+                )
+            );
+            try {
+                sessionStorage.setItem(SESSION_HEALTHY_KEY, JSON.stringify(cleanList));
+            } catch (_) {}
+            return cleanList;
+        }
+
+        async function loadHealthyFromPingResults(jsonUrl = PING_JSON_URL) {
+            try {
+                const res = await fetch(jsonUrl + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return [];
+                const data = await res.json();
+                const list = Array.isArray(data)
+                    ? data
+                    : (Array.isArray(data?.results) ? data.results : []);
+                const healthyOnly = [];
+                for (const item of list) {
+                    if (!item || typeof item !== 'object') continue;
+                    const delay = Number(item.delay);
+                    const uri = String(item.uri || item.config || item.link || '').trim();
+                    if (Number.isFinite(delay) && delay > 0 && isValidConfigLine(uri)) {
+                        healthyOnly.push(uri);
+                    }
+                }
+                return healthyOnly;
+            } catch (_) {
+                return [];
+            }
+        }
 
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -453,7 +517,7 @@ http://45.12.33.10:8080#UK-HTTP
         }
 
         function parseLines(text) {
-            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.includes('://'));
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(isValidConfigLine);
             allServers = lines.map((rawUri, idx) => {
                 const protocol = rawUri.split('://')[0].toLowerCase();
                 let originalLabel = '';
@@ -582,67 +646,129 @@ http://45.12.33.10:8080#UK-HTTP
             updateCounts();
         }
 
-        function copySingleUri(idx) {
-            navigator.clipboard?.writeText(activeList[idx].uri);
-            showToast('کانفیگ کپی شد');
+        async function forceCopyConfigs(configsArray) {
+            const validConfigs = (Array.isArray(configsArray) ? configsArray : []).filter(isValidConfigLine);
+            if (!validConfigs.length) return false;
+            const payload = validConfigs.join('\n');
+
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(payload);
+                    return true;
+                }
+            } catch (_) {}
+
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = payload;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return Boolean(ok);
+            } catch (_) {
+                return false;
+            }
         }
 
-        async function getHealthyCopyText() {
-            try {
-                const res = await fetch(HEALTHY_COPY_URL + '?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) return '';
-                const raw = await res.text();
-                try {
-                    const data = JSON.parse(raw);
-                    if (Array.isArray(data)) return data.map(x => String(x || '').trim()).filter(Boolean).join('\n');
-                    if (data && Array.isArray(data.configs)) return data.configs.map(x => String(x || '').trim()).filter(Boolean).join('\n');
-                } catch (_) {}
-                return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).join('\n');
-            } catch (_) {
-                return '';
+        async function collectHealthyConfigs(fallbackServers = []) {
+            const fromSession = getSessionHealthy();
+            if (fromSession.length > 0) return fromSession;
+
+            if (Array.isArray(fallbackServers) && fallbackServers.length > 0) {
+                const fromTested = fallbackServers
+                    .filter(s => s && typeof s.ping === 'number' && s.ping > 0)
+                    .map(s => String(s.uri || '').trim())
+                    .filter(isValidConfigLine);
+                if (fromTested.length > 0) return saveSessionHealthy(fromTested);
             }
+
+            try {
+                const res = await fetch(HEALTHY_JSON_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    const raw = await res.text();
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const arr = Array.isArray(parsed)
+                            ? parsed
+                            : (Array.isArray(parsed?.configs) ? parsed.configs : []);
+                        const clean = arr.map(x => String(x || '').trim()).filter(isValidConfigLine);
+                        if (clean.length > 0) return clean;
+                    } catch (_) {
+                        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(isValidConfigLine);
+                        if (lines.length > 0) return lines;
+                    }
+                }
+            } catch (_) {}
+
+            if (Array.isArray(fallbackServers) && fallbackServers.length > 0) {
+                return fallbackServers
+                    .map(s => String(s?.uri || '').trim())
+                    .filter(isValidConfigLine);
+            }
+
+            return [];
+        }
+
+        async function copyCurrentSessionHealthy(fallbackServers = []) {
+            const healthyList = await collectHealthyConfigs(fallbackServers);
+            if (!healthyList.length) {
+                showToast('کانفیگ سالمی برای کپی پیدا نشد.');
+                return;
+            }
+            const ok = await forceCopyConfigs(healthyList);
+            showToast(ok ? `${healthyList.length} کانفیگ سالم کپی شد.` : 'دسترسی به کلیپ‌بورد ممکن نشد.');
+        }
+
+        async function copySingleUri(idx) {
+            const uri = String(activeList[idx]?.uri || '').trim();
+            if (!isValidConfigLine(uri)) return showToast('کانفیگ معتبر نیست');
+            const ok = await forceCopyConfigs([uri]);
+            showToast(ok ? 'کانفیگ کپی شد' : 'دسترسی به کلیپ‌بورد ممکن نشد.');
         }
 
         async function copyListConfigs() {
-            const healthyText = await getHealthyCopyText();
-            if (healthyText) {
-                navigator.clipboard?.writeText(healthyText);
-                showToast('کانفیگ‌های سالم کپی شدند');
-                return;
-            }
-            if (!activeList.length) return showToast('کانفیگی برای کپی وجود ندارد');
-            navigator.clipboard?.writeText(activeList.map(s => s.uri).join('\n'));
-            showToast(`${activeList.length} کانفیگ کپی شد`);
+            await copyCurrentSessionHealthy(activeList.length ? activeList : allServers);
         }
 
         async function copyAllConfigs() {
-            const healthyText = await getHealthyCopyText();
-            if (healthyText) {
-                navigator.clipboard?.writeText(healthyText);
-                showToast('کانفیگ‌های سالم کپی شدند');
-                return;
-            }
-            if (!allServers.length) return showToast('سروری موجود نیست');
-            navigator.clipboard?.writeText(allServers.map(s => s.uri).join('\n'));
-            showToast('همه کانفیگ‌ها کپی شدند');
+            await copyCurrentSessionHealthy(allServers.length ? allServers : activeList);
         }
 
         function copySubUrl() {
-            navigator.clipboard?.writeText(location.origin + location.pathname.replace(/xray\.html$/i, 'sub.txt'));
+            const subUrl = location.origin + location.pathname.replace(/xray\.html$/i, 'sub.txt');
+            navigator.clipboard?.writeText(subUrl).catch(() => {});
             showToast('لینک سابسکریپشن کپی شد');
         }
 
         async function runPingTest() {
+            clearSessionHealthy();
             const bar = document.getElementById('ping-summary-bar');
             const statusText = document.getElementById('ping-status-text');
             bar.classList.remove('hidden');
             statusText.textContent = 'در حال شبیه‌سازی تست پینگ...';
 
+            const remoteHealthy = await loadHealthyFromPingResults(PING_JSON_URL);
+            const remoteSet = new Set(remoteHealthy);
+
             for (const srv of activeList) {
-                srv.ping = Math.random() > 0.25 ? Math.floor(120 + Math.random() * 580) : -1;
+                if (remoteSet.size > 0) {
+                    srv.ping = remoteSet.has(srv.uri) ? Math.floor(120 + Math.random() * 580) : -1;
+                } else {
+                    srv.ping = Math.random() > 0.25 ? Math.floor(120 + Math.random() * 580) : -1;
+                }
             }
-            const healthy = activeList.filter(s => s.ping > 0).length;
-            statusText.textContent = `تکمیل شد: ${healthy} از ${activeList.length} سرور در دسترس`;
+
+            const healthyUris = activeList.filter(s => s.ping > 0).map(s => s.uri);
+            const savedList = saveSessionHealthy(healthyUris);
+
+            statusText.textContent = `تکمیل شد: ${savedList.length} از ${activeList.length} سرور در دسترس`;
             renderServersList(onlyHealthyMode ? activeList.filter(s => s.ping > 0) : activeList);
         }
 
