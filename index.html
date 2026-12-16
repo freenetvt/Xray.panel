@@ -423,7 +423,7 @@ http://45.12.33.10:8080#UK-HTTP
             const list = hasTestedAny
                 ? allServers.filter(s => typeof s.ping === 'number')
                 : allServers;
-            if (!list.length) return showToast('کانفیگی که پینگ بدهد پیدا نشد');
+            if (!list.length) return showToast('کانفیگ دارای پینگ پیدا نشد');
             copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شدند`);
         }
 
@@ -432,8 +432,8 @@ http://45.12.33.10:8080#UK-HTTP
             const list = (onlyHealthyMode || hasTestedAny)
                 ? activeList.filter(s => typeof s.ping === 'number')
                 : activeList;
-            if (!list.length) return showToast('کانفیگی که پینگ بدهد پیدا نشد');
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شد`);
+            if (!list.length) return showToast('کانفیگ دارای پینگ پیدا نشد');
+            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شدند`);
         }
 
         function copySubUrl() {
