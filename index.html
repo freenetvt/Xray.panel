@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>𝑿𝒓𝒂𝒚.𝒑𝒂𝒏𝒆𝒍</title>
+    <title>𝑿𝒓𝒂𝒚.𝒑𝒂𝒏𝒆𝒍 | پنل xRay</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,7 +13,7 @@
             background-color: #161829;
             color: #ffffff;
             -webkit-tap-highlight-color: transparent;
-            padding-bottom: 95px;
+            padding-bottom: 90px;
         }
         .card-vmess { background: linear-gradient(145deg, #3b3066 0%, #24213e 100%); border: 1px solid rgba(139, 92, 246, 0.25); }
         .card-ss { background: linear-gradient(145deg, #3c3168 0%, #24213e 100%); border: 1px solid rgba(139, 92, 246, 0.25); }
@@ -24,6 +24,19 @@
         .card-tips { background: linear-gradient(90deg, #332c39 0%, #262538 100%); border: 1px solid rgba(245, 158, 11, 0.2); }
         .tap-effect { transition: transform 0.15s ease, opacity 0.15s ease; }
         .tap-effect:active { transform: scale(0.97); opacity: 0.92; }
+        .fab-telegram {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .fab-telegram:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 14px 28px rgba(2, 132, 199, 0.55);
+        }
+        .fab-telegram:active {
+            transform: scale(0.94);
+        }
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: #161829; }
         ::-webkit-scrollbar-thumb { background: #3b3066; border-radius: 10px; }
@@ -31,29 +44,27 @@
 </head>
 <body class="max-w-md mx-auto min-h-screen select-none">
 
-    <!-- ==================== صفحه اصلی پنل Xray ==================== -->
+    <!-- ==================== صفحه اصلی ==================== -->
     <div id="home-view">
-        <header class="flex items-center justify-between px-5 pt-6 pb-4 gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <a href="index.html" title="بازگشت به صفحه اصلی" class="tap-effect shrink-0 w-10 h-10 rounded-2xl card-dark flex items-center justify-center text-purple-300 hover:text-white">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                </a>
-                <div class="min-w-0">
-                    <h1 class="text-base font-bold tracking-wide text-white leading-tight truncate" dir="ltr">panel v2ray xray Freenetvt</h1>
-                    <p class="text-xs text-gray-400 font-light mt-0.5" dir="ltr">Secure & Fast</p>
+        <header class="flex items-center justify-between px-5 pt-6 pb-4">
+            <div class="flex items-center gap-3">
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide text-white leading-tight" dir="ltr">𝑿𝒓𝒂𝒚.𝒑𝒂𝒏𝒆𝒍</h1>
+                    <p class="text-xs text-gray-400 font-light" dir="ltr">Secure & Fast</p>
                 </div>
-                <a href="singbox.html" class="tap-effect shrink-0 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-lg shadow-amber-500/20">
-                    <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
-                    <span>Sing-box</span>
+                <a href="https://freenetvt.github.io/" class="tap-effect flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg shadow-amber-500/20">
+                    <i data-lucide="home" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                    <span>ورود به صفحه اصلی</span>
                 </a>
             </div>
 
-            <button onclick="fetchAndParseConfigs(this)" class="tap-effect shrink-0 w-11 h-11 rounded-2xl card-dark flex items-center justify-center text-gray-300 hover:text-white">
+            <button onclick="fetchAndParseConfigs(this)" class="tap-effect w-11 h-11 rounded-2xl card-dark flex items-center justify-center text-gray-300 hover:text-white">
                 <i data-lucide="rotate-cw" class="w-5 h-5 transition-transform duration-500"></i>
             </button>
         </header>
 
         <main class="px-5 space-y-6">
+            <!-- وضعیت سرورها -->
             <section onclick="openServerPage('ALL', 'همه سرورها')" class="tap-effect card-dark rounded-3xl p-4 flex items-center justify-between cursor-pointer">
                 <div class="flex items-center gap-3.5">
                     <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
@@ -69,6 +80,7 @@
                 <i data-lucide="chevron-left" class="w-5 h-5 text-gray-500"></i>
             </section>
 
+            <!-- آمار ۳ ستونه -->
             <section class="grid grid-cols-3 gap-3">
                 <div onclick="openServerPage('SECURE', 'استخر پروکسی امن')" class="tap-effect cursor-pointer card-dark rounded-2xl p-3.5 flex flex-col items-center justify-center text-center">
                     <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center mb-2">
@@ -95,6 +107,7 @@
                 </div>
             </section>
 
+            <!-- استخر پروکسی امن -->
             <section>
                 <div class="flex items-center justify-between mb-3.5">
                     <h2 class="text-base font-bold text-white">استخر پروکسی امن</h2>
@@ -147,6 +160,7 @@
                 </div>
             </section>
 
+            <!-- استخر پروکسی عمومی -->
             <section>
                 <h2 class="text-base font-bold text-white mb-3.5">استخر پروکسی عمومی</h2>
                 <div class="grid grid-cols-3 gap-3">
@@ -184,6 +198,7 @@
                 </div>
             </section>
 
+            <!-- کارت نکات -->
             <section class="card-tips rounded-2xl p-4 flex items-center gap-3.5">
                 <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
                     <i data-lucide="lightbulb" class="w-5 h-5 fill-amber-400/80"></i>
@@ -193,16 +208,6 @@
                     <p class="text-xs text-gray-300 mt-0.5">قبل از استفاده سرورها را تست کنید</p>
                 </div>
             </section>
-
-            <footer class="pt-2 pb-4 flex flex-col items-center justify-center text-center gap-2">
-                <a href="index.html" class="text-xs font-bold text-purple-300 hover:text-white underline">بازگشت به صفحه اصلی Freenetvt</a>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="tap-effect flex flex-col items-center gap-2 group">
-                    <div class="w-12 h-12 rounded-2xl card-dark flex items-center justify-center p-2.5 border border-white/10 group-hover:border-purple-400/40 transition">
-                        <img src="logo_github.png" onerror="this.onerror=null; this.src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg'; this.classList.add('invert');" alt="GitHub Logo" class="w-7 h-7 object-contain">
-                    </div>
-                    <p class="text-xs font-bold text-gray-300 group-hover:text-white transition">گیت هاب پروژه</p>
-                </a>
-            </footer>
         </main>
     </div>
 
@@ -253,6 +258,7 @@
         </header>
 
         <main class="p-5 space-y-5">
+            <!-- ابزار تست پینگ کلودفلر -->
             <section class="card-dark rounded-3xl p-5 space-y-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
@@ -296,73 +302,73 @@
                     Ready to test Cloudflare ping...
                 </div>
             </section>
-        </main>
-    </div>
 
-    <!-- ==================== صفحه درباره ما ==================== -->
-    <div id="about-view" class="hidden min-h-screen">
-        <header class="sticky top-0 z-30 bg-[#161829]/95 backdrop-blur-md border-b border-white/5 px-4 py-4 flex items-center justify-between">
-            <button onclick="goHome()" class="tap-effect flex items-center gap-1 text-sm font-bold text-white">
-                <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                <span>بازگشت</span>
-            </button>
-            <h2 class="text-base font-bold text-white">درباره ما</h2>
-            <div class="w-14"></div>
-        </header>
-
-        <main class="p-5 space-y-5">
-            <section class="card-dark rounded-3xl p-6 text-center space-y-3">
-                <div class="w-16 h-16 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center mx-auto">
-                    <i data-lucide="shield-check" class="w-8 h-8"></i>
+            <!-- توضیح افزوده شدن ابزارهای جدید -->
+            <section class="card-tips rounded-2xl p-4 flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
                 </div>
-                <h3 class="text-base font-bold text-white" dir="ltr">panel v2ray xray Freenetvt</h3>
-                <p class="text-xs text-gray-300 leading-relaxed">
-                    این پنل برای دسترسی سریع، دسته‌بندی‌شده و رایگان به سرورها و پروکسی‌های امن (VMess, VLESS, Trojan, Shadowsocks) و عمومی طراحی شده است.
-                </p>
-                <div class="pt-2 flex justify-center gap-2">
-                    <a href="index.html" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">صفحه اصلی</a>
-                    <a href="singbox.html" class="px-4 py-2 rounded-xl bg-white/10 text-gray-200 text-xs font-bold">پنل Sing-box</a>
+                <div>
+                    <h4 class="text-sm font-bold text-white">اطلاعیه</h4>
+                    <p class="text-xs text-gray-300 mt-1 leading-relaxed">
+                        به‌زودی ابزارهای جدیدی در این قسمت افزوده خواهد شد.
+                    </p>
                 </div>
             </section>
         </main>
     </div>
 
+    <!-- لوگوی شناور تلگرام -->
+    <a href="https://t.me/Freenetvt"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="کانال تلگرام Freenetvt"
+       title="کانال تلگرام Freenetvt"
+       class="fab-telegram fixed bottom-24 left-4 z-50 w-12 h-12 rounded-full flex items-center justify-center text-white shadow-xl">
+        <svg class="w-6 h-6 -translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.944 4.668a1.5 1.5 0 0 0-1.62-.252L3.24 11.01a1.5 1.5 0 0 0 .12 2.84l4.18 1.335 1.62 5.06a1.5 1.5 0 0 0 2.55.56l2.33-2.46 4.02 2.97a1.5 1.5 0 0 0 2.38-.92l2.9-13.9a1.5 1.5 0 0 0-1.406-1.877zM9.42 14.37l8.53-7.66-6.78 8.95-.26 3.12-1.49-4.41z"/>
+        </svg>
+    </a>
+
     <!-- نوار ناوبری پایین -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#1b1e32]/95 backdrop-blur-md border-t border-white/5 px-4 py-2.5 flex items-center justify-around z-40">
-        <a href="index.html" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-300">
-            <div class="px-4 py-1 rounded-full"><i data-lucide="home" class="w-5 h-5"></i></div>
-            <span class="text-[11px]">صفحه اصلی</span>
-        </a>
-        <button onclick="openToolsPage()" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-300">
+        <button onclick="goHome()" class="nav-btn flex flex-col items-center gap-1 text-purple-400">
+            <div class="px-4 py-1 rounded-full bg-purple-500/20"><i data-lucide="home" class="w-5 h-5 fill-purple-400"></i></div>
+            <span class="text-[11px] font-medium">خانه</span>
+        </button>
+        <button onclick="openToolsPage()" class="nav-btn flex flex-col items-center gap-1 text-gray-400">
             <div class="px-4 py-1 rounded-full"><i data-lucide="wrench" class="w-5 h-5"></i></div>
             <span class="text-[11px]">ابزارها</span>
         </button>
-        <button onclick="openServerPage('FAV', 'علاقه‌مندی‌ها')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-300">
+        <button onclick="openServerPage('FAV', 'علاقه‌مندی‌ها')" class="nav-btn flex flex-col items-center gap-1 text-gray-400">
             <div class="px-4 py-1 rounded-full"><i data-lucide="heart" class="w-5 h-5"></i></div>
             <span class="text-[11px]">علاقه‌مندی‌ها</span>
         </button>
-        <button onclick="openAboutPage()" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-300">
-            <div class="px-4 py-1 rounded-full"><i data-lucide="info" class="w-5 h-5"></i></div>
-            <span class="text-[11px]">درباره ما</span>
+        <button onclick="showToast('بخش تنظیمات')" class="nav-btn flex flex-col items-center gap-1 text-gray-400">
+            <div class="px-4 py-1 rounded-full"><i data-lucide="settings" class="w-5 h-5"></i></div>
+            <span class="text-[11px]">تنظیمات</span>
         </button>
     </nav>
 
+    <!-- اعلان شناور -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-gray-800/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl border border-white/10 opacity-0 pointer-events-none transition-all duration-300 z-50"></div>
 
     <script>
         lucide.createIcons();
 
         const CONFIG_SOURCES = ['./sub.txt'];
-        const SECURE_PROTOS = ['vmess', 'ss', 'vless', 'trojan'];
-        const PUBLIC_PROTOS = ['http', 'https', 'socks4', 'socks5'];
+        const HEALTHY_COPY_URL = './healthy/healthy_configs.json';
 
         const SAMPLE_CONFIGS = `
 ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@193.29.139.147:8080#The+Netherlands
 ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@51.79.64.198:8119#Canada - Beauharnois
 ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@156.146.38.167:443#United+States - Dallas
-vless://550e8400-e29b-41d4-a716-446655440000@104.21.45.12:443?encryption=none&security=tls&type=ws&path=%2Fws#DE-Server
+ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@193.29.139.212:8080#The+Netherlands
+ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@84.247.155.196:80#Germany
+ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@82.38.31.48:8080#United+Kingdom
+vless://550e8400-e29b-41d4-a716-446655440000@104.21.45.12:443?encryption=none&security=tls&type=ws&path=%2Fws#Germany-VLESS-01
 vmess://eyJhZGQiOiIxNzIuNjcuMTguOTAiLCJob3N0IjoiIiwiaWQiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJuZXQiOiJ3cyIsInBhdGgiOiIvIiwicG9ydCI6IjQ0MyIsInBzIjoiTmV0aGVybGFuZHMtVk1lc3MtMDIiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoidGxzIiwidHlwZSI6IiIsInYiOiIyIn0=
-trojan://password123@185.12.44.11:443?security=tls&type=tcp#Turkey-Server
+trojan://password123@185.12.44.11:443?security=tls&type=tcp#Turkey-Trojan-03
 socks5://192.168.1.1:1080#US-Socks5
 http://45.12.33.10:8080#UK-HTTP
         `.trim();
@@ -370,56 +376,94 @@ http://45.12.33.10:8080#UK-HTTP
         let allServers = [];
         let activeList = [];
         let onlyHealthyMode = false;
-        let favorites = JSON.parse(localStorage.getItem('freenetvt_xray_favs') || '[]');
+        let favorites = JSON.parse(localStorage.getItem('shadowshare_favs') || '[]');
 
-        function showToast(message) {
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
+            toast.textContent = msg;
             toast.classList.remove('opacity-0', 'pointer-events-none');
             toast.classList.add('opacity-100');
-            setTimeout(() => {
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0', 'pointer-events-none');
             }, 2200);
         }
 
-        function detectCountryFlag(rawLabel = '') {
-            const text = String(rawLabel).toLowerCase();
-            const flagMatch = String(rawLabel).match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
-            if (flagMatch) return flagMatch[0];
-
-            const countryMap = [
-                { flag: '🇩🇪', keys: ['germany', 'deutschland', 'frankfurt', 'de', 'آلمان'] },
-                { flag: '🇺🇸', keys: ['united states', 'usa', 'us', 'dallas', 'los angeles', 'new york', 'آمریکا'] },
-                { flag: '🇳🇱', keys: ['netherlands', 'the+netherlands', 'amsterdam', 'nl', 'هلند'] },
-                { flag: '🇬🇧', keys: ['united kingdom', 'uk', 'gb', 'london', 'انگلیس'] },
-                { flag: '🇨🇦', keys: ['canada', 'toronto', 'beauharnois', 'ca', 'کانادا'] },
-                { flag: '🇹🇷', keys: ['turkey', 'istanbul', 'tr', 'ترکیه'] }
-            ];
-
-            for (const item of countryMap) {
-                if (item.keys.some(k => new RegExp(`(^|[^a-z0-9_])(${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})([^a-z0-9_]|$)`, 'i').test(text))) {
-                    return item.flag;
-                }
-            }
-            return '🌐';
-        }
-
-        function buildFreenetTag(rawLabel = '') {
-            return `${detectCountryFlag(rawLabel)} Freenetvt`;
-        }
-
-        function applyTagToUri(uri, tag) {
-            const protocol = uri.split('://')[0].toLowerCase();
+        async function copyToClipboard(text, successMsg = 'کپی شد') {
             try {
-                if (protocol === 'vmess') {
-                    const b64Part = uri.replace(/^vmess:\/\//i, '').split('#')[0];
-                    const jsonObj = JSON.parse(atob(b64Part));
-                    jsonObj.ps = tag;
-                    return `vmess://${btoa(unescape(encodeURIComponent(JSON.stringify(jsonObj))))}`;
-                }
-            } catch (e) {}
-            return `${uri.split('#')[0]}#${encodeURIComponent(tag)}`;
+                await navigator.clipboard.writeText(text);
+                showToast(successMsg);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            }
+        }
+
+        function copySingle(encodedUri, name) {
+            copyToClipboard(decodeURIComponent(encodedUri), `کانفیگ ${name} کپی شد`);
+        }
+
+        async function getHealthyCopyText() {
+            try {
+                const res = await fetch(HEALTHY_COPY_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return '';
+                const raw = await res.text();
+                try {
+                    const data = JSON.parse(raw);
+                    if (Array.isArray(data)) return data.map(x => String(x || '').trim()).filter(Boolean).join('\n');
+                    if (data && Array.isArray(data.configs)) return data.configs.map(x => String(x || '').trim()).filter(Boolean).join('\n');
+                } catch (_) {}
+                return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).join('\n');
+            } catch (_) {
+                return '';
+            }
+        }
+
+        async function copyAllConfigs() {
+            const text = await getHealthyCopyText();
+            if (!text) return showToast('فایل سالم‌ها خالی است');
+            copyToClipboard(text, 'کانفیگ‌های سالم کپی شدند');
+        }
+
+        async function copyListConfigs() {
+            const text = await getHealthyCopyText();
+            if (!text) return showToast('فایل سالم‌ها خالی است');
+            copyToClipboard(text, 'کانفیگ‌های سالم کپی شدند');
+        }
+
+        function copySubUrl() {
+            const subUrl = new URL('./sub.txt', window.location.href).href;
+            copyToClipboard(subUrl, 'لینک سابسکریپشن کپی شد');
+        }
+
+        function toggleFav(encodedUri) {
+            const uri = decodeURIComponent(encodedUri);
+            const idx = favorites.indexOf(uri);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                showToast('از علاقه‌مندی‌ها حذف شد');
+            } else {
+                favorites.push(uri);
+                showToast('به علاقه‌مندی‌ها اضافه شد');
+            }
+            localStorage.setItem('shadowshare_favs', JSON.stringify(favorites));
+            updateCounts();
+            renderServersList();
         }
 
         async function fetchAndParseConfigs(btn = null) {
@@ -440,9 +484,9 @@ http://45.12.33.10:8080#UK-HTTP
             }
 
             if (!rawText.trim()) rawText = SAMPLE_CONFIGS;
+
             parseLines(rawText);
             updateCounts();
-            document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
             if (btn) {
                 setTimeout(() => btn.querySelector('svg').style.transform = 'rotate(0deg)', 500);
@@ -452,19 +496,21 @@ http://45.12.33.10:8080#UK-HTTP
 
         function parseLines(text) {
             const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.includes('://'));
-            allServers = lines.map((rawUri, idx) => {
-                const protocol = rawUri.split('://')[0].toLowerCase();
-                let originalLabel = '';
+            allServers = lines.map((uri, idx) => {
+                const protocol = uri.split('://')[0].toLowerCase();
+                let name = `Server ${idx + 1}`;
                 let hostPort = 'unknown:443';
 
                 try {
                     if (protocol === 'vmess') {
-                        const data = JSON.parse(atob(rawUri.replace(/^vmess:\/\//i, '').split('#')[0]));
-                        originalLabel = data.ps || '';
+                        const data = JSON.parse(atob(uri.replace('vmess://', '')));
+                        if (data.ps) name = data.ps;
                         hostPort = `${data.add || 'host'}:${data.port || '443'}`;
                     } else {
-                        const withoutHash = rawUri.split('#')[0];
-                        if (rawUri.includes('#')) originalLabel = decodeURIComponent(rawUri.split('#')[1]);
+                        const withoutHash = uri.split('#')[0];
+                        if (uri.includes('#')) {
+                            name = decodeURIComponent(uri.split('#')[1]);
+                        }
                         const afterAt = withoutHash.includes('@')
                             ? withoutHash.split('@')[1].split('?')[0].split('/')[0]
                             : withoutHash.split('://')[1].split('?')[0].split('/')[0];
@@ -472,182 +518,285 @@ http://45.12.33.10:8080#UK-HTTP
                     }
                 } catch (e) {}
 
-                const tag = buildFreenetTag(originalLabel || hostPort);
-                const taggedUri = applyTagToUri(rawUri, tag);
-
                 return {
-                    id: `${idx}_${encodeURIComponent(taggedUri.slice(0, 24))}`,
+                    id: idx + '_' + uri,
+                    uri,
                     protocol,
-                    label: tag,
+                    protocolLabel: formatProtocolLabel(protocol),
+                    name,
                     hostPort,
-                    uri: taggedUri,
                     ping: null
                 };
             });
         }
 
-        function updateCounts() {
-            document.getElementById('total-count').textContent = allServers.length;
-            const secureServers = allServers.filter(s => SECURE_PROTOS.includes(s.protocol));
-            const publicServers = allServers.filter(s => PUBLIC_PROTOS.includes(s.protocol));
-            document.getElementById('secure-count').textContent = secureServers.length;
-            document.getElementById('public-count').textContent = publicServers.length;
-            document.getElementById('fav-count').textContent = favorites.length;
-
-            [...SECURE_PROTOS, ...PUBLIC_PROTOS].forEach(p => {
-                const el = document.getElementById(`badge-${p}`);
-                if (el) el.textContent = allServers.filter(s => s.protocol === p).length;
-            });
+        function formatProtocolLabel(proto) {
+            const map = {
+                ss: 'Shadowsocks',
+                vmess: 'VMess',
+                vless: 'VLESS',
+                trojan: 'Trojan',
+                http: 'HTTP',
+                https: 'HTTPS',
+                socks4: 'SOCKS4',
+                socks5: 'SOCKS5'
+            };
+            return map[proto] || proto.toUpperCase();
         }
 
-        function hideAllViews() {
-            ['home-view', 'servers-view', 'tools-view', 'about-view'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
+        function updateCounts() {
+            const counts = { vmess: 0, vless: 0, trojan: 0, ss: 0, http: 0, https: 0, socks4: 0, socks5: 0 };
+            allServers.forEach(s => {
+                if (counts[s.protocol] !== undefined) counts[s.protocol]++;
+            });
+
+            document.getElementById('total-count').textContent = allServers.length;
+            document.getElementById('secure-count').textContent = counts.vmess + counts.vless + counts.trojan + counts.ss;
+            document.getElementById('public-count').textContent = counts.http + counts.https + counts.socks4 + counts.socks5;
+            document.getElementById('fav-count').textContent = favorites.length;
+            document.getElementById('last-update').textContent = 'right now';
+
+            Object.keys(counts).forEach(k => {
+                const el = document.getElementById(`badge-${k}`);
+                if (el) el.textContent = counts[k];
             });
         }
 
         function goHome() {
-            hideAllViews();
+            document.getElementById('servers-view').classList.add('hidden');
+            document.getElementById('tools-view').classList.add('hidden');
             document.getElementById('home-view').classList.remove('hidden');
             updateCounts();
         }
 
-        function openServerPage(filterType, title) {
+        function openServerPage(filter, title) {
             onlyHealthyMode = false;
             document.getElementById('ping-summary-bar').classList.add('hidden');
+            document.getElementById('filter-healthy-btn').classList.remove('bg-emerald-500', 'text-gray-950');
+            document.getElementById('filter-healthy-btn').classList.add('bg-emerald-500/20', 'text-emerald-300');
 
-            if (filterType === 'ALL') activeList = [...allServers];
-            else if (filterType === 'SECURE') activeList = allServers.filter(s => SECURE_PROTOS.includes(s.protocol));
-            else if (filterType === 'PUBLIC') activeList = allServers.filter(s => PUBLIC_PROTOS.includes(s.protocol));
-            else if (filterType === 'FAV') activeList = allServers.filter(s => favorites.includes(s.uri));
-            else activeList = allServers.filter(s => s.protocol === filterType);
-
-            document.getElementById('page-servers-title').textContent = title;
-            renderServersList(activeList);
-            hideAllViews();
-            document.getElementById('servers-view').classList.remove('hidden');
-        }
-
-        function closeServerPage() { goHome(); }
-        function openToolsPage() { hideAllViews(); document.getElementById('tools-view').classList.remove('hidden'); }
-        function closeToolsPage() { goHome(); }
-        function openAboutPage() { hideAllViews(); document.getElementById('about-view').classList.remove('hidden'); }
-
-        function renderServersList(list) {
-            const wrapper = document.getElementById('servers-list-wrapper');
-            document.getElementById('page-servers-sub').textContent = `${list.length} سرور`;
-
-            if (!list.length) {
-                wrapper.innerHTML = `<div class="card-dark rounded-2xl p-8 text-center text-xs text-gray-400">سروری در این بخش یافت نشد.</div>`;
-                return;
+            if (filter === 'ALL') {
+                activeList = [...allServers];
+            } else if (filter === 'SECURE') {
+                activeList = allServers.filter(s => ['vmess', 'vless', 'trojan', 'ss'].includes(s.protocol));
+            } else if (filter === 'PUBLIC') {
+                activeList = allServers.filter(s => ['http', 'https', 'socks4', 'socks5'].includes(s.protocol));
+            } else if (filter === 'FAV') {
+                activeList = allServers.filter(s => favorites.includes(s.uri));
+            } else {
+                activeList = allServers.filter(s => s.protocol === filter);
             }
 
-            wrapper.innerHTML = list.map((srv, idx) => {
-                const isFav = favorites.includes(srv.uri);
-                const pingText = srv.ping === null ? '-- ms' : (srv.ping === -1 ? 'Timeout' : `${srv.ping} ms`);
-                const pingColor = srv.ping === null ? 'text-gray-400' : (srv.ping > 0 && srv.ping < 800 ? 'text-emerald-400' : 'text-rose-400');
+            document.getElementById('page-servers-title').textContent = title;
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('tools-view').classList.add('hidden');
+            document.getElementById('servers-view').classList.remove('hidden');
+            window.scrollTo(0, 0);
 
-                return `
-                    <div class="server-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-300">${srv.protocol}</span>
-                                <span class="text-xs font-bold text-white truncate">${srv.label}</span>
-                            </div>
-                            <div class="text-[11px] text-gray-400 font-mono truncate mt-1" dir="ltr">${srv.hostPort}</div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-xs font-mono font-bold ${pingColor}" dir="ltr">${pingText}</span>
-                            <button onclick="toggleFav(${idx})" class="p-2 rounded-xl bg-white/5 text-amber-400">
-                                <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>
-                            </button>
-                            <button onclick="copySingleUri(${idx})" class="p-2 rounded-xl bg-purple-500/20 text-purple-200">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            renderServersList();
+        }
+
+        function closeServerPage() {
+            goHome();
+        }
+
+        function openToolsPage() {
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('servers-view').classList.add('hidden');
+            document.getElementById('tools-view').classList.remove('hidden');
+            window.scrollTo(0, 0);
             lucide.createIcons();
         }
 
-        function toggleFav(idx) {
-            const uri = activeList[idx].uri;
-            if (favorites.includes(uri)) favorites = favorites.filter(x => x !== uri);
-            else favorites.push(uri);
-            localStorage.setItem('freenetvt_xray_favs', JSON.stringify(favorites));
-            renderServersList(onlyHealthyMode ? activeList.filter(s => s.ping > 0) : activeList);
-            updateCounts();
+        function closeToolsPage() {
+            goHome();
         }
 
-        function copySingleUri(idx) {
-            navigator.clipboard?.writeText(activeList[idx].uri);
-            showToast('کانفیگ کپی شد');
+        function renderServersList() {
+            const wrapper = document.getElementById('servers-list-wrapper');
+            const listToShow = onlyHealthyMode
+                ? activeList.filter(s => typeof s.ping === 'number')
+                : activeList;
+
+            document.getElementById('page-servers-sub').textContent = `${listToShow.length} سرور`;
+            wrapper.innerHTML = '';
+
+            if (listToShow.length === 0) {
+                wrapper.innerHTML = `<div class="text-center text-gray-400 text-xs py-14">سروری برای نمایش وجود ندارد.</div>`;
+                return;
+            }
+
+            listToShow.forEach(srv => {
+                const isFav = favorites.includes(srv.uri);
+
+                let pingBadgeHtml = '';
+                if (srv.ping === 'testing') {
+                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300">در حال تست...</span>`;
+                } else if (typeof srv.ping === 'number') {
+                    const colorClass = srv.ping < 250
+                        ? 'bg-emerald-500/20 text-emerald-400'
+                        : 'bg-amber-500/20 text-amber-400';
+                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${colorClass}" dir="ltr">${srv.ping}ms</span>`;
+                } else if (srv.ping === false) {
+                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-400">زمان پایان</span>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'server-card rounded-2xl p-4 flex items-center justify-between gap-3';
+                card.innerHTML = `
+                    <div onclick="copySingle('${encodeURIComponent(srv.uri)}', '${escapeHtml(srv.name)}')" class="flex-1 min-w-0 cursor-pointer space-y-1">
+                        <div class="text-sm font-bold text-white truncate" dir="ltr">${escapeHtml(srv.name)}</div>
+                        <div class="text-xs text-gray-400 font-mono truncate" dir="ltr">${escapeHtml(srv.hostPort)}</div>
+                        <div class="flex items-center gap-2 pt-0.5">
+                            ${pingBadgeHtml}
+                            <span class="text-xs text-gray-400" dir="ltr">${srv.protocolLabel}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="toggleFav('${encodeURIComponent(srv.uri)}')" title="علاقه‌مندی" class="tap-effect w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center ${isFav ? 'text-amber-400' : 'text-gray-400'}">
+                            <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>
+                        </button>
+                        <button onclick="copySingle('${encodeURIComponent(srv.uri)}', '${escapeHtml(srv.name)}')" title="کپی" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                wrapper.appendChild(card);
+            });
+
+            lucide.createIcons();
         }
 
-        function copyListConfigs() {
-            if (!activeList.length) return showToast('کانفیگی برای کپی وجود ندارد');
-            navigator.clipboard?.writeText(activeList.map(s => s.uri).join('\n'));
-            showToast(`${activeList.length} کانفیگ کپی شد`);
-        }
+        async function measureSingleHost(hostPort, timeoutMs = 2500) {
+            const parts = hostPort.split(':');
+            const host = parts[0];
+            const port = parts[1] || '443';
+            if (!host || host === 'host' || host === 'unknown') return false;
 
-        function copyAllConfigs() {
-            if (!allServers.length) return showToast('سروری موجود نیست');
-            navigator.clipboard?.writeText(allServers.map(s => s.uri).join('\n'));
-            showToast('همه کانفیگ‌ها کپی شدند');
-        }
+            const start = performance.now();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-        function copySubUrl() {
-            navigator.clipboard?.writeText(location.origin + location.pathname.replace(/xray\.html$/i, 'sub.txt'));
-            showToast('لینک سابسکریپشن کپی شد');
+            try {
+                await fetch(`https://${host}:${port}/?ping=${Date.now()}`, {
+                    mode: 'no-cors',
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                return Math.max(15, Math.round(performance.now() - start));
+            } catch (e) {
+                clearTimeout(timer);
+                return false;
+            }
         }
 
         async function runPingTest() {
+            if (!activeList.length) return showToast('سروری برای تست وجود ندارد');
+
             const bar = document.getElementById('ping-summary-bar');
             const statusText = document.getElementById('ping-status-text');
-            bar.classList.remove('hidden');
-            statusText.textContent = 'در حال شبیه‌سازی تست پینگ...';
+            const btn = document.getElementById('ping-all-btn');
 
-            for (const srv of activeList) {
-                srv.ping = Math.random() > 0.25 ? Math.floor(120 + Math.random() * 580) : -1;
+            bar.classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            activeList.forEach(s => { s.ping = 'testing'; });
+            renderServersList();
+
+            let completed = 0;
+            let healthy = 0;
+
+            const concurrency = 4;
+            let index = 0;
+
+            async function worker() {
+                while (index < activeList.length) {
+                    const srv = activeList[index++];
+                    const res = await measureSingleHost(srv.hostPort, 2200);
+                    srv.ping = res;
+                    completed++;
+                    if (typeof res === 'number') healthy++;
+                    statusText.textContent = `تست شده: ${completed} از ${activeList.length} (سالم: ${healthy})`;
+                    renderServersList();
+                }
             }
-            const healthy = activeList.filter(s => s.ping > 0).length;
-            statusText.textContent = `تکمیل شد: ${healthy} از ${activeList.length} سرور در دسترس`;
-            renderServersList(onlyHealthyMode ? activeList.filter(s => s.ping > 0) : activeList);
+
+            await Promise.all(Array.from({ length: Math.min(concurrency, activeList.length) }, worker));
+
+            activeList.sort((a, b) => {
+                if (typeof a.ping === 'number' && typeof b.ping === 'number') return a.ping - b.ping;
+                if (typeof a.ping === 'number') return -1;
+                if (typeof b.ping === 'number') return 1;
+                return 0;
+            });
+
+            renderServersList();
+            statusText.textContent = `پایان تست: ${healthy} سرور سالم از ${activeList.length}`;
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
         }
 
         function toggleOnlyHealthy() {
             onlyHealthyMode = !onlyHealthyMode;
-            document.getElementById('filter-healthy-btn').textContent = onlyHealthyMode ? 'نمایش همه' : 'فقط سالم‌ها';
-            renderServersList(onlyHealthyMode ? activeList.filter(s => s.ping > 0) : activeList);
+            const btn = document.getElementById('filter-healthy-btn');
+            if (onlyHealthyMode) {
+                btn.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+                btn.classList.add('bg-emerald-500', 'text-gray-950');
+            } else {
+                btn.classList.remove('bg-emerald-500', 'text-gray-950');
+                btn.classList.add('bg-emerald-500/20', 'text-emerald-300');
+            }
+            renderServersList();
         }
 
         async function startCloudflarePing(rounds = 1) {
+            const btn = document.getElementById('cf-test-btn');
+            const badge = document.getElementById('cf-ping-badge');
             const logEl = document.getElementById('cf-log');
-            const times = [];
-            logEl.textContent = 'Testing...';
+            const minEl = document.getElementById('cf-min');
+            const avgEl = document.getElementById('cf-avg');
+            const maxEl = document.getElementById('cf-max');
 
-            for (let i = 0; i < rounds; i++) {
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            logEl.textContent = 'Testing Cloudflare edge latency...';
+
+            const results = [];
+
+            for (let i = 1; i <= rounds; i++) {
                 const start = performance.now();
                 try {
-                    await fetch('https://www.cloudflare.com/cdn-cgi/trace?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' });
-                } catch (e) {}
-                const ms = Math.round(performance.now() - start);
-                times.push(ms);
-                logEl.textContent += `\n#${i + 1}: ${ms} ms`;
+                    await fetch(`https://1.1.1.1/cdn-cgi/trace?r=${Date.now()}_${i}`, {
+                        mode: 'no-cors',
+                        cache: 'no-store'
+                    });
+                    const ms = Math.max(10, Math.round(performance.now() - start));
+                    results.push(ms);
+                    badge.textContent = `${ms} ms`;
+                    logEl.textContent += `\n#${i}: ${ms} ms`;
+                } catch (e) {
+                    logEl.textContent += `\n#${i}: timeout / blocked`;
+                }
             }
 
-            const min = Math.min(...times);
-            const max = Math.max(...times);
-            const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+            if (results.length > 0) {
+                const min = Math.min(...results);
+                const max = Math.max(...results);
+                const avg = Math.round(results.reduce((a, b) => a + b, 0) / results.length);
+                minEl.textContent = `${min} ms`;
+                avgEl.textContent = `${avg} ms`;
+                maxEl.textContent = `${max} ms`;
+                badge.textContent = `${avg} ms`;
+            }
 
-            document.getElementById('cf-min').textContent = `${min} ms`;
-            document.getElementById('cf-avg').textContent = `${avg} ms`;
-            document.getElementById('cf-max').textContent = `${max} ms`;
-            document.getElementById('cf-ping-badge').textContent = `${avg} ms`;
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
         }
 
         fetchAndParseConfigs();
     </script>
 </body>
-                                </html>
+</html>
