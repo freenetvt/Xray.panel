@@ -1,0 +1,36 @@
+name: Build sub2.txt (Unique Sub)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build-sub2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run sub2 deduplicator
+        run: python scripts/sub2_dedup.py
+
+      - name: Commit and push sub2.txt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sub2.txt
+          if git diff --staged --quiet; then
+            echo "No changes in sub2.txt"
+          else
+            git commit -m "Update sub2.txt unique configs"
+            git push
+          fi
