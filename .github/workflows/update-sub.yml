@@ -168,9 +168,15 @@ jobs:
           print(f"Total unique configs saved: {len(sorted_list)}")
           '
 
+      - name: Generate update.json
+        run: |
+          NOW_IR=$(TZ="Asia/Tehran" date +"%d-%m-%Y %H:%M")
+          printf '{"updated_at": "%s"}\n' "$NOW_IR" > update.json
+          cat update.json
+
       - name: Commit and push changes
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add sub.txt sub_b64.txt
+          git add sub.txt sub_b64.txt update.json
           git diff --staged --quiet || (git commit -m "chore: update subscription pool" && git push)
