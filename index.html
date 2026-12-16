@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>𝙁𝙍𝙀𝙀𝙉𝙀𝙏𝙑𝙏 | پنل xRay</title>
+    <title>𝑿𝒓𝒂𝒚.𝒑𝒂𝒏𝒆𝒍 | پنل xRay</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -49,13 +49,13 @@
         <header class="flex items-center justify-between px-5 pt-6 pb-4">
             <div class="flex items-center gap-3">
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide text-white leading-tight">𝙁𝙍𝙀𝙀𝙉𝙀𝙏𝙑𝙏</h1>
+                    <h1 class="text-xl font-extrabold tracking-wide text-white leading-tight" dir="ltr">𝑿𝒓𝒂𝒚.𝒑𝒂𝒏𝒆𝒍</h1>
                     <p class="text-xs text-gray-400 font-light" dir="ltr">Secure & Fast</p>
                 </div>
-                <button onclick="showToast('بخش اشتراک ویژه (VIP)')" class="tap-effect flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg shadow-amber-500/20">
-                    <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
-                    <span>دریافت VIP</span>
-                </button>
+                <a href="https://freenetvt.github.io/" class="tap-effect flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-xs font-extrabold px-3 py-1.5 rounded-full shadow-lg shadow-amber-500/20">
+                    <i data-lucide="home" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                    <span>بازگشت به صفحه اصلی</span>
+                </a>
             </div>
 
             <button onclick="fetchAndParseConfigs(this)" class="tap-effect w-11 h-11 rounded-2xl card-dark flex items-center justify-center text-gray-300 hover:text-white">
@@ -419,13 +419,27 @@ http://45.12.33.10:8080#UK-HTTP
 
         function copyAllConfigs() {
             if (!allServers.length) return showToast('سروری برای کپی وجود ندارد');
-            copyToClipboard(allServers.map(s => s.uri).join('\n'), `همه ${allServers.length} کانفیگ کپی شدند`);
+            const hasTestedAny = allServers.some(s => typeof s.ping === 'number' || s.ping === false);
+            const targetList = hasTestedAny
+                ? allServers.filter(s => typeof s.ping === 'number')
+                : allServers;
+
+            if (!targetList.length) {
+                return showToast('کانفیگی با پینگ معتبر پیدا نشد');
+            }
+            copyToClipboard(targetList.map(s => s.uri).join('\n'), `${targetList.length} کانفیگ کپی شدند`);
         }
 
         function copyListConfigs() {
-            const list = onlyHealthyMode ? activeList.filter(s => typeof s.ping === 'number') : activeList;
-            if (!list.length) return showToast('کانفیگی برای کپی وجود ندارد');
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شد`);
+            const hasTestedAny = activeList.some(s => typeof s.ping === 'number' || s.ping === false);
+            const list = (onlyHealthyMode || hasTestedAny)
+                ? activeList.filter(s => typeof s.ping === 'number')
+                : activeList;
+
+            if (!list.length) {
+                return showToast(hasTestedAny ? 'کانفیگی با پینگ معتبر پیدا نشد' : 'کانفیگی برای کپی وجود ندارد');
+            }
+            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ دارای پینگ کپی شد`);
         }
 
         function copySubUrl() {
