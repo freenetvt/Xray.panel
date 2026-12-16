@@ -433,7 +433,7 @@ http://45.12.33.10:8080#UK-HTTP
                 ? activeList.filter(s => typeof s.ping === 'number')
                 : activeList;
             if (!list.length) return showToast('کانفیگ دارای پینگ پیدا نشد');
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شدند`);
+            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ دارای پینگ کپی شدند`);
         }
 
         function copySubUrl() {
