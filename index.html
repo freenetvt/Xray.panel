@@ -35,17 +35,17 @@
     <div id="home-view">
         <header class="flex items-center justify-between px-5 pt-6 pb-4 gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <a href="index.html" title="بازگشت به صفحه اصلی" class="tap-effect shrink-0 w-10 h-10 rounded-2xl card-dark flex items-center justify-center text-purple-300 hover:text-white">
+                <button onclick="goHome()" title="صفحه اصلی" class="tap-effect shrink-0 w-10 h-10 rounded-2xl card-dark flex items-center justify-center text-purple-300 hover:text-white">
                     <i data-lucide="home" class="w-5 h-5"></i>
-                </a>
+                </button>
                 <div class="min-w-0">
                     <h1 class="text-base font-bold tracking-wide text-white leading-tight truncate" dir="ltr">Xray.panel</h1>
                     <p class="text-xs text-gray-400 font-light mt-0.5" dir="ltr">Secure & Fast</p>
                 </div>
-                <a href="singbox.html" class="tap-effect shrink-0 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow-lg shadow-amber-500/20">
-                    <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
-                    <span>ورود به پنل مدیریت</span>
-                </a>
+                <button onclick="goHome()" class="tap-effect shrink-0 flex items-center gap-1 bg-white/10 text-gray-200 text-[11px] font-bold px-2.5 py-1.5 rounded-full border border-white/10">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    <span>صفحه اصلی</span>
+                </button>
             </div>
 
             <button onclick="fetchAndParseConfigs(this)" class="tap-effect shrink-0 w-11 h-11 rounded-2xl card-dark flex items-center justify-center text-gray-300 hover:text-white">
@@ -54,19 +54,22 @@
         </header>
 
         <main class="px-5 space-y-6">
-            <section onclick="openServerPage('ALL', 'همه سرورها')" class="tap-effect card-dark rounded-3xl p-4 flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
+            <section class="card-dark rounded-3xl p-4 flex items-center justify-between">
+                <div onclick="openServerPage('ALL', 'همه سرورها')" class="flex items-center gap-3.5 cursor-pointer flex-1 min-w-0">
+                    <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
                         <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
                             <i data-lucide="check" class="w-5 h-5 stroke-[3]"></i>
                         </div>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <div class="text-base font-bold text-white"><span id="total-count">0</span> سرور موجود</div>
                         <div class="text-xs text-gray-400 mt-0.5">آخرین به‌روزرسانی: <span id="last-update" dir="ltr">right now</span></div>
                     </div>
                 </div>
-                <i data-lucide="chevron-left" class="w-5 h-5 text-gray-500"></i>
+                <a href="https://freenetvt.github.io/" class="tap-effect shrink-0 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-[11px] font-bold px-3 py-2 rounded-full shadow-lg shadow-amber-500/20">
+                    <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
+                    <span>ورود به پنل مدیریت</span>
+                </a>
             </section>
 
             <section class="grid grid-cols-3 gap-3">
@@ -99,7 +102,7 @@
                 <div class="flex items-center justify-between mb-3.5">
                     <h2 class="text-base font-bold text-white">استخر پروکسی امن</h2>
                     <div class="flex items-center gap-2">
-                        <button onclick="copyAllConfigs()" title="کپی همه" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center">
+                        <button onclick="copyAllConfigs()" title="کپی کانفیگ‌های سالم" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center">
                             <i data-lucide="copy" class="w-4 h-4"></i>
                         </button>
                         <button onclick="copySubUrl()" title="کپی لینک سابسکریپشن" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center">
@@ -195,12 +198,10 @@
             </section>
 
             <footer class="pt-2 pb-4 flex flex-col items-center justify-center text-center gap-2">
-                <a href="index.html" class="text-xs font-bold text-purple-300 hover:text-white underline">بازگشت به صفحه اصلی Freenetvt</a>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="tap-effect flex flex-col items-center gap-2 group">
-                    <div class="w-12 h-12 rounded-2xl card-dark flex items-center justify-center p-2.5 border border-white/10 group-hover:border-purple-400/40 transition">
-                        <img src="logo_github.png" onerror="this.onerror=null; this.src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg'; this.classList.add('invert');" alt="GitHub Logo" class="w-7 h-7 object-contain">
-                    </div>
-                    <p class="text-xs font-bold text-gray-300 group-hover:text-white transition">گیت هاب پروژه</p>
+                <button onclick="goHome()" class="text-xs font-bold text-purple-300 hover:text-white underline">بازگشت به صفحه اصلی</button>
+                <a href="https://freenetvt.github.io/" class="tap-effect inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg shadow-amber-500/20">
+                    <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
+                    <span>ورود به پنل مدیریت</span>
                 </a>
             </footer>
         </main>
@@ -208,25 +209,25 @@
 
     <!-- ==================== صفحه لیست سرورها ==================== -->
     <div id="servers-view" class="hidden min-h-screen">
-        <header class="sticky top-0 z-30 bg-[#161829]/95 backdrop-blur-md border-b border-white/5 px-4 py-4 flex items-center justify-between">
-            <button onclick="closeServerPage()" class="tap-effect flex items-center gap-1 text-sm font-bold text-white">
+        <header class="sticky top-0 z-30 bg-[#161829]/95 backdrop-blur-md border-b border-white/5 px-4 py-4 flex items-center justify-between gap-2">
+            <button onclick="closeServerPage()" class="tap-effect shrink-0 flex items-center gap-1 text-sm font-bold text-white">
                 <i data-lucide="chevron-right" class="w-5 h-5"></i>
                 <span>بازگشت</span>
             </button>
 
-            <div class="text-center">
-                <h2 id="page-servers-title" class="text-base font-bold text-white">لیست سرورها</h2>
+            <div class="text-center min-w-0">
+                <h2 id="page-servers-title" class="text-base font-bold text-white truncate">لیست سرورها</h2>
                 <p id="page-servers-sub" class="text-[10px] text-gray-400">0 سرور</p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
                 <button id="ping-all-btn" onclick="runPingTest()" title="تست پینگ سرورها" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
                     <i data-lucide="gauge" class="w-4 h-4"></i>
                     <span>تست پینگ</span>
                 </button>
-                <button onclick="copyListConfigs()" title="کپی کامل" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-200 text-xs font-bold">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span>کپی کامل</span>
+                <button onclick="copyListConfigs()" title="کپی کانفیگ‌های سالم" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-200 text-[11px] font-bold">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>کپی کانفیگ‌های سالم</span>
                 </button>
             </div>
         </header>
@@ -320,8 +321,8 @@
                     این پنل برای دسترسی سریع، دسته‌بندی‌شده و رایگان به سرورها و پروکسی‌های امن (VMess, VLESS, Trojan, Shadowsocks) و عمومی طراحی شده است.
                 </p>
                 <div class="pt-2 flex justify-center gap-2">
-                    <a href="index.html" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">صفحه اصلی</a>
-                    <a href="singbox.html" class="px-4 py-2 rounded-xl bg-white/10 text-gray-200 text-xs font-bold">ورود به پنل مدیریت</a>
+                    <button onclick="goHome()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">صفحه اصلی</button>
+                    <a href="https://freenetvt.github.io/" class="px-4 py-2 rounded-xl bg-white/10 text-gray-200 text-xs font-bold">ورود به پنل مدیریت</a>
                 </div>
             </section>
         </main>
@@ -329,10 +330,10 @@
 
     <!-- نوار ناوبری پایین -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#1b1e32]/95 backdrop-blur-md border-t border-white/5 px-4 py-2.5 flex items-center justify-around z-40">
-        <a href="index.html" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-300">
-            <div class="px-4 py-1 rounded-full"><i data-lucide="home" class="w-5 h-5"></i></div>
-            <span class="text-[11px]">صفحه اصلی</span>
-        </a>
+        <button onclick="goHome()" class="nav-btn flex flex-col items-center gap-1 text-purple-400 hover:text-purple-300">
+            <div class="px-4 py-1 rounded-full bg-purple-500/20"><i data-lucide="home" class="w-5 h-5 fill-purple-400"></i></div>
+            <span class="text-[11px] font-medium">صفحه اصلی</span>
+        </button>
         <button onclick="openToolsPage()" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-purple-300">
             <div class="px-4 py-1 rounded-full"><i data-lucide="wrench" class="w-5 h-5"></i></div>
             <span class="text-[11px]">ابزارها</span>
