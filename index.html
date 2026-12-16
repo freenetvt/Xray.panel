@@ -225,7 +225,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button id="ping-all-btn" onclick="runPingTest()" title="تست پینگ از نتایج سرور" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                <button id="ping-all-btn" onclick="runPingTest()" title="تست پینگ از پوشه سالم‌ها" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
                     <i data-lucide="gauge" class="w-4 h-4"></i>
                     <span>تست پینگ</span>
                 </button>
@@ -237,7 +237,7 @@
         </header>
 
         <div id="ping-summary-bar" class="hidden mx-4 mt-3 p-3 rounded-2xl bg-[#212438] border border-white/10 flex items-center justify-between text-xs gap-2">
-            <span id="ping-status-text" class="text-gray-300">در حال دریافت نتایج پینگ...</span>
+            <span id="ping-status-text" class="text-gray-300">در حال بررسی لیست سالم‌ها...</span>
             <div class="flex items-center gap-1.5 shrink-0">
                 <button onclick="resetSessionPing()" class="px-2 py-1 rounded-lg bg-white/5 text-gray-300 font-bold">
                     شروع مجدد
@@ -362,7 +362,6 @@
         lucide.createIcons();
 
         const CONFIG_SOURCES = ['./sub.txt'];
-        const PING_RESULTS_URL = './ping_results.json';
         const HEALTHY_FOLDER_URL = './healthy/healthy_configs.json';
         const SESSION_HEALTHY_KEY = 'freenetvt_session_healthy_v1';
 
@@ -470,15 +469,15 @@ http://45.12.33.10:8080#UK-HTTP
             copyToClipboard(decodeURIComponent(encodedUri), `کانفیگ ${name} کپی شد`);
         }
 
-        async function fetchHealthyFolderSet() {
+        async function fetchHealthyFolderList() {
             try {
                 const res = await fetch(HEALTHY_FOLDER_URL + '?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) return new Set();
+                if (!res.ok) return [];
                 const data = await res.json();
-                if (!data || !Array.isArray(data.configs)) return new Set();
-                return new Set(data.configs.map(u => String(u || '').trim()).filter(Boolean));
+                if (!data || !Array.isArray(data.configs)) return [];
+                return data.configs.map(u => String(u || '').trim()).filter(Boolean);
             } catch (_) {
-                return new Set();
+                return [];
             }
         }
 
@@ -487,9 +486,8 @@ http://45.12.33.10:8080#UK-HTTP
                 return showToast('ابتدا دکمه تست پینگ را بزنید');
             }
             const healthySet = getSessionHealthySet();
-            const folderHealthySet = await fetchHealthyFolderSet();
             const list = allServers
-                .filter(s => isValidPing(s.ping) && healthySet.has(s.uri.trim()) && (!folderHealthySet.size || folderHealthySet.has(s.uri.trim())))
+                .filter(s => isValidPing(s.ping) && healthySet.has(s.uri.trim()))
                 .map(s => s.uri);
 
             if (!list.length) {
@@ -503,9 +501,8 @@ http://45.12.33.10:8080#UK-HTTP
                 return showToast('ابتدا دکمه تست پینگ را بزنید');
             }
             const healthySet = getSessionHealthySet();
-            const folderHealthySet = await fetchHealthyFolderSet();
             const list = activeList
-                .filter(s => isValidPing(s.ping) && healthySet.has(s.uri.trim()) && (!folderHealthySet.size || folderHealthySet.has(s.uri.trim())))
+                .filter(s => isValidPing(s.ping) && healthySet.has(s.uri.trim()))
                 .map(s => s.uri);
 
             if (!list.length) {
@@ -711,7 +708,7 @@ http://45.12.33.10:8080#UK-HTTP
 
                 let pingBadgeHtml = '';
                 if (srv.ping === 'testing') {
-                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300">در حال دریافت...</span>`;
+                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300">در حال بررسی...</span>`;
                 } else if (isValidPing(srv.ping)) {
                     const colorClass = srv.ping < 250
                         ? 'bg-emerald-500/20 text-emerald-400'
@@ -764,46 +761,16 @@ http://45.12.33.10:8080#UK-HTTP
             pingTestedInSession = true;
             allServers.forEach(s => { s.ping = null; });
             activeList.forEach(s => { s.ping = 'testing'; });
-            statusText.textContent = 'در حال دریافت نتایج پینگ از سرور...';
+            statusText.textContent = 'در حال دریافت لیست سالم‌ها...';
             renderServersList();
 
-            const byUri = new Map();
-            const byHostPort = new Map();
-
-            try {
-                const res = await fetch(PING_RESULTS_URL + '?t=' + Date.now(), { cache: 'no-store' });
-                if (res.ok) {
-                    const data = await res.json();
-                    const list = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
-                    for (const item of list) {
-                        if (!item || typeof item !== 'object') continue;
-                        const delay = isValidPing(item.delay) ? Math.round(item.delay) : false;
-                        if (item.uri) byUri.set(String(item.uri).trim(), delay);
-                        if (item.host && item.port) byHostPort.set(`${String(item.host).trim().toLowerCase()}:${item.port}`, delay);
-                    }
-                }
-            } catch (e) {
-                console.error('Error loading ping_results.json:', e);
-            }
-
-            const healthyUrisInSession = [];
+            const healthyList = await fetchHealthyFolderList();
+            const healthySet = new Set(healthyList);
+            saveSessionHealthyList(healthyList);
 
             allServers.forEach(srv => {
-                const u = srv.uri.trim();
-                const hp = srv.hostPort.trim().toLowerCase();
-                let pingVal = false;
-                if (byUri.has(u)) {
-                    pingVal = byUri.get(u);
-                } else if (byHostPort.has(hp)) {
-                    pingVal = byHostPort.get(hp);
-                }
-                srv.ping = pingVal;
-                if (isValidPing(pingVal)) {
-                    healthyUrisInSession.push(u);
-                }
+                srv.ping = healthySet.has(srv.uri.trim()) ? 100 : false;
             });
-
-            saveSessionHealthyList(healthyUrisInSession);
 
             let healthyInActive = 0;
             activeList.forEach(srv => {
