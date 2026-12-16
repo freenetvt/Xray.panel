@@ -420,14 +420,11 @@ http://45.12.33.10:8080#UK-HTTP
         function copyAllConfigs() {
             if (!allServers.length) return showToast('سروری برای کپی وجود ندارد');
             const hasTestedAny = allServers.some(s => typeof s.ping === 'number' || s.ping === false);
-            const targetList = hasTestedAny
+            const list = hasTestedAny
                 ? allServers.filter(s => typeof s.ping === 'number')
                 : allServers;
-
-            if (!targetList.length) {
-                return showToast('کانفیگی با پینگ معتبر پیدا نشد');
-            }
-            copyToClipboard(targetList.map(s => s.uri).join('\n'), `${targetList.length} کانفیگ کپی شدند`);
+            if (!list.length) return showToast('کانفیگی که پینگ بدهد پیدا نشد');
+            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شدند`);
         }
 
         function copyListConfigs() {
@@ -435,11 +432,8 @@ http://45.12.33.10:8080#UK-HTTP
             const list = (onlyHealthyMode || hasTestedAny)
                 ? activeList.filter(s => typeof s.ping === 'number')
                 : activeList;
-
-            if (!list.length) {
-                return showToast(hasTestedAny ? 'کانفیگی با پینگ معتبر پیدا نشد' : 'کانفیگی برای کپی وجود ندارد');
-            }
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ دارای پینگ کپی شد`);
+            if (!list.length) return showToast('کانفیگی که پینگ بدهد پیدا نشد');
+            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ کپی شد`);
         }
 
         function copySubUrl() {
