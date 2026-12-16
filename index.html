@@ -353,6 +353,7 @@
         lucide.createIcons();
 
         const CONFIG_SOURCES = ['./sub.txt'];
+        const HEALTHY_COPY_URL = './healthy/healthy_configs.json';
         const SECURE_PROTOS = ['vmess', 'ss', 'vless', 'trojan'];
         const PUBLIC_PROTOS = ['http', 'https', 'socks4', 'socks5'];
 
@@ -585,13 +586,41 @@ http://45.12.33.10:8080#UK-HTTP
             showToast('کانفیگ کپی شد');
         }
 
-        function copyListConfigs() {
+        async function getHealthyCopyText() {
+            try {
+                const res = await fetch(HEALTHY_COPY_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return '';
+                const raw = await res.text();
+                try {
+                    const data = JSON.parse(raw);
+                    if (Array.isArray(data)) return data.map(x => String(x || '').trim()).filter(Boolean).join('\n');
+                    if (data && Array.isArray(data.configs)) return data.configs.map(x => String(x || '').trim()).filter(Boolean).join('\n');
+                } catch (_) {}
+                return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).join('\n');
+            } catch (_) {
+                return '';
+            }
+        }
+
+        async function copyListConfigs() {
+            const healthyText = await getHealthyCopyText();
+            if (healthyText) {
+                navigator.clipboard?.writeText(healthyText);
+                showToast('کانفیگ‌های سالم کپی شدند');
+                return;
+            }
             if (!activeList.length) return showToast('کانفیگی برای کپی وجود ندارد');
             navigator.clipboard?.writeText(activeList.map(s => s.uri).join('\n'));
             showToast(`${activeList.length} کانفیگ کپی شد`);
         }
 
-        function copyAllConfigs() {
+        async function copyAllConfigs() {
+            const healthyText = await getHealthyCopyText();
+            if (healthyText) {
+                navigator.clipboard?.writeText(healthyText);
+                showToast('کانفیگ‌های سالم کپی شدند');
+                return;
+            }
             if (!allServers.length) return showToast('سروری موجود نیست');
             navigator.clipboard?.writeText(allServers.map(s => s.uri).join('\n'));
             showToast('همه کانفیگ‌ها کپی شدند');
@@ -650,4 +679,4 @@ http://45.12.33.10:8080#UK-HTTP
         fetchAndParseConfigs();
     </script>
 </body>
-                                </html>
+</html>
