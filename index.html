@@ -112,7 +112,7 @@
                 <div class="flex items-center justify-between mb-3.5">
                     <h2 class="text-base font-bold text-white">استخر پروکسی امن</h2>
                     <div class="flex items-center gap-2">
-                        <button onclick="copyAllConfigs()" title="کپی همه" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center">
+                        <button onclick="copyAllConfigs()" title="کپی سالم‌های این نشست" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center">
                             <i data-lucide="copy" class="w-4 h-4"></i>
                         </button>
                         <button onclick="copySubUrl()" title="کپی لینک سابسکریپشن" class="tap-effect w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 flex items-center justify-center">
@@ -205,7 +205,7 @@
                 </div>
                 <div>
                     <h4 class="text-sm font-bold text-white">نکات</h4>
-                    <p class="text-xs text-gray-300 mt-0.5">قبل از استفاده سرورها را تست کنید</p>
+                    <p class="text-xs text-gray-300 mt-0.5">ابتدا تست پینگ بگیرید؛ فقط سرورهای دارای پینگ معتبر در کپی قرار می‌گیرند</p>
                 </div>
             </section>
         </main>
@@ -225,22 +225,27 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button id="ping-all-btn" onclick="runPingTest()" title="تست پینگ سرورها" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                <button id="ping-all-btn" onclick="runPingTest()" title="تست پینگ از نتایج سرور" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
                     <i data-lucide="gauge" class="w-4 h-4"></i>
                     <span>تست پینگ</span>
                 </button>
-                <button onclick="copyListConfigs()" title="کپی کامل" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-200 text-xs font-bold">
+                <button onclick="copyListConfigs()" title="کپی سالم‌ها" class="tap-effect flex items-center gap-1 px-2.5 h-9 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-200 text-xs font-bold">
                     <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span>کپی کامل</span>
+                    <span>کپی سالم‌ها</span>
                 </button>
             </div>
         </header>
 
-        <div id="ping-summary-bar" class="hidden mx-4 mt-3 p-3 rounded-2xl bg-[#212438] border border-white/10 flex items-center justify-between text-xs">
-            <span id="ping-status-text" class="text-gray-300">در حال تست پینگ...</span>
-            <button onclick="toggleOnlyHealthy()" id="filter-healthy-btn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">
-                فقط سالم‌ها
-            </button>
+        <div id="ping-summary-bar" class="hidden mx-4 mt-3 p-3 rounded-2xl bg-[#212438] border border-white/10 flex items-center justify-between text-xs gap-2">
+            <span id="ping-status-text" class="text-gray-300">در حال دریافت نتایج پینگ...</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="resetSessionPing()" class="px-2 py-1 rounded-lg bg-white/5 text-gray-300 font-bold">
+                    شروع مجدد
+                </button>
+                <button onclick="toggleOnlyHealthy()" id="filter-healthy-btn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">
+                    فقط سالم‌ها
+                </button>
+            </div>
         </div>
 
         <div id="servers-list-wrapper" class="p-4 space-y-3"></div>
@@ -357,6 +362,9 @@
         lucide.createIcons();
 
         const CONFIG_SOURCES = ['./sub.txt'];
+        const PING_RESULTS_URL = './ping_results.json';
+        const HEALTHY_FOLDER_URL = './healthy/healthy_configs.json';
+        const SESSION_HEALTHY_KEY = 'freenetvt_session_healthy_v1';
 
         const SAMPLE_CONFIGS = `
 ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@193.29.139.147:8080#The+Netherlands
@@ -375,7 +383,11 @@ http://45.12.33.10:8080#UK-HTTP
         let allServers = [];
         let activeList = [];
         let onlyHealthyMode = false;
+        let pingTestedInSession = false;
         let favorites = JSON.parse(localStorage.getItem('shadowshare_favs') || '[]');
+
+        // در هر ورود تازه به صفحه، لیست سالم‌های نشستِ کاربر پاک می‌شود تا از نو شروع شود
+        sessionStorage.removeItem(SESSION_HEALTHY_KEY);
 
         function escapeHtml(str) {
             return String(str)
@@ -398,6 +410,47 @@ http://45.12.33.10:8080#UK-HTTP
             }, 2200);
         }
 
+        function isValidPing(val) {
+            return typeof val === 'number' && Number.isFinite(val) && val > 0;
+        }
+
+        function getSessionHealthySet() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_HEALTHY_KEY);
+                if (!raw) return new Set();
+                const arr = JSON.parse(raw);
+                return new Set(Array.isArray(arr) ? arr.map(u => String(u || '').trim()).filter(Boolean) : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function saveSessionHealthyList(uris) {
+            const clean = Array.from(new Set(uris.map(u => String(u || '').trim()).filter(Boolean)));
+            sessionStorage.setItem(SESSION_HEALTHY_KEY, JSON.stringify(clean));
+            return clean;
+        }
+
+        function clearSessionHealthy() {
+            sessionStorage.removeItem(SESSION_HEALTHY_KEY);
+            pingTestedInSession = false;
+            allServers.forEach(s => { s.ping = null; });
+            activeList.forEach(s => { s.ping = null; });
+        }
+
+        function resetSessionPing() {
+            clearSessionHealthy();
+            onlyHealthyMode = false;
+            const filterBtn = document.getElementById('filter-healthy-btn');
+            if (filterBtn) {
+                filterBtn.classList.remove('bg-emerald-500', 'text-gray-950');
+                filterBtn.classList.add('bg-emerald-500/20', 'text-emerald-300');
+            }
+            document.getElementById('ping-status-text').textContent = 'نشست پینگ خالی شد؛ آماده شروع مجدد';
+            renderServersList();
+            showToast('لیست پینگ این نشست خالی شد');
+        }
+
         async function copyToClipboard(text, successMsg = 'کپی شد') {
             try {
                 await navigator.clipboard.writeText(text);
@@ -417,23 +470,48 @@ http://45.12.33.10:8080#UK-HTTP
             copyToClipboard(decodeURIComponent(encodedUri), `کانفیگ ${name} کپی شد`);
         }
 
-        function copyAllConfigs() {
-            if (!allServers.length) return showToast('سروری برای کپی وجود ندارد');
-            const hasTestedAny = allServers.some(s => typeof s.ping === 'number' || s.ping === false);
-            const list = hasTestedAny
-                ? allServers.filter(s => typeof s.ping === 'number')
-                : allServers;
-            if (!list.length) return showToast('کانفیگ دارای پینگ پیدا نشد');
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ دارای پینگ کپی شدند`);
+        async function fetchHealthyFolderSet() {
+            try {
+                const res = await fetch(HEALTHY_FOLDER_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return new Set();
+                const data = await res.json();
+                if (!data || !Array.isArray(data.configs)) return new Set();
+                return new Set(data.configs.map(u => String(u || '').trim()).filter(Boolean));
+            } catch (_) {
+                return new Set();
+            }
         }
 
-        function copyListConfigs() {
-            const hasTestedAny = activeList.some(s => typeof s.ping === 'number' || s.ping === false);
-            const list = (onlyHealthyMode || hasTestedAny)
-                ? activeList.filter(s => typeof s.ping === 'number')
-                : activeList;
-            if (!list.length) return showToast('کانفیگ دارای پینگ پیدا نشد');
-            copyToClipboard(list.map(s => s.uri).join('\n'), `${list.length} کانفیگ دارای پینگ کپی شدند`);
+        async function copyAllConfigs() {
+            if (!pingTestedInSession) {
+                return showToast('ابتدا دکمه تست پینگ را بزنید');
+            }
+            const healthySet = getSessionHealthySet();
+            const folderHealthySet = await fetchHealthyFolderSet();
+            const list = allServers
+                .filter(s => isValidPing(s.ping) && healthySet.has(s.uri.trim()) && (!folderHealthySet.size || folderHealthySet.has(s.uri.trim())))
+                .map(s => s.uri);
+
+            if (!list.length) {
+                return showToast('هیچ کانفیگ سالمی برای کپی پیدا نشد');
+            }
+            copyToClipboard(list.join('\n'), `${list.length} کانفیگ سالم کپی شدند`);
+        }
+
+        async function copyListConfigs() {
+            if (!pingTestedInSession) {
+                return showToast('ابتدا دکمه تست پینگ را بزنید');
+            }
+            const healthySet = getSessionHealthySet();
+            const folderHealthySet = await fetchHealthyFolderSet();
+            const list = activeList
+                .filter(s => isValidPing(s.ping) && healthySet.has(s.uri.trim()) && (!folderHealthySet.size || folderHealthySet.has(s.uri.trim())))
+                .map(s => s.uri);
+
+            if (!list.length) {
+                return showToast('هیچ کانفیگ سالمی در این لیست پیدا نشد');
+            }
+            copyToClipboard(list.join('\n'), `${list.length} کانفیگ سالم کپی شدند`);
         }
 
         function copySubUrl() {
@@ -462,7 +540,7 @@ http://45.12.33.10:8080#UK-HTTP
 
             for (const url of CONFIG_SOURCES) {
                 try {
-                    const res = await fetch(url + '?t=' + Date.now());
+                    const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
                     if (res.ok) {
                         let text = await res.text();
                         if (!text.includes('://')) {
@@ -476,6 +554,7 @@ http://45.12.33.10:8080#UK-HTTP
             if (!rawText.trim()) rawText = SAMPLE_CONFIGS;
 
             parseLines(rawText);
+            clearSessionHealthy();
             updateCounts();
 
             if (btn) {
@@ -485,7 +564,16 @@ http://45.12.33.10:8080#UK-HTTP
         }
 
         function parseLines(text) {
-            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.includes('://'));
+            const seenUris = new Set();
+            const lines = text
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => {
+                    if (!l.includes('://') || seenUris.has(l)) return false;
+                    seenUris.add(l);
+                    return true;
+                });
+
             allServers = lines.map((uri, idx) => {
                 const protocol = uri.split('://')[0].toLowerCase();
                 let name = `Server ${idx + 1}`;
@@ -493,7 +581,9 @@ http://45.12.33.10:8080#UK-HTTP
 
                 try {
                     if (protocol === 'vmess') {
-                        const data = JSON.parse(atob(uri.replace('vmess://', '')));
+                        const b64 = uri.replace('vmess://', '').split('#')[0];
+                        const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+                        const data = JSON.parse(atob(b64 + pad));
                         if (data.ps) name = data.ps;
                         hostPort = `${data.add || 'host'}:${data.port || '443'}`;
                     } else {
@@ -605,7 +695,7 @@ http://45.12.33.10:8080#UK-HTTP
         function renderServersList() {
             const wrapper = document.getElementById('servers-list-wrapper');
             const listToShow = onlyHealthyMode
-                ? activeList.filter(s => typeof s.ping === 'number')
+                ? activeList.filter(s => isValidPing(s.ping))
                 : activeList;
 
             document.getElementById('page-servers-sub').textContent = `${listToShow.length} سرور`;
@@ -621,14 +711,14 @@ http://45.12.33.10:8080#UK-HTTP
 
                 let pingBadgeHtml = '';
                 if (srv.ping === 'testing') {
-                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300">در حال تست...</span>`;
-                } else if (typeof srv.ping === 'number') {
+                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/20 text-blue-300">در حال دریافت...</span>`;
+                } else if (isValidPing(srv.ping)) {
                     const colorClass = srv.ping < 250
                         ? 'bg-emerald-500/20 text-emerald-400'
                         : 'bg-amber-500/20 text-amber-400';
                     pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${colorClass}" dir="ltr">${srv.ping}ms</span>`;
                 } else if (srv.ping === false) {
-                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-400">زمان پایان</span>`;
+                    pingBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-400">تایم‌اوت</span>`;
                 }
 
                 const card = document.createElement('div');
@@ -658,30 +748,6 @@ http://45.12.33.10:8080#UK-HTTP
             lucide.createIcons();
         }
 
-        async function measureSingleHost(hostPort, timeoutMs = 1800) {
-            const parts = String(hostPort || '').split(':');
-            const host = (parts[0] || '').trim();
-            const port = (parts[1] || '443').trim();
-            if (!host || host === 'host' || host === 'unknown') return false;
-
-            const start = performance.now();
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-            try {
-                await fetch(`https://${host}:${port}/?ping=${Date.now()}`, {
-                    mode: 'no-cors',
-                    cache: 'no-store',
-                    signal: controller.signal
-                });
-                clearTimeout(timer);
-                return Math.max(15, Math.round(performance.now() - start));
-            } catch (e) {
-                clearTimeout(timer);
-                return false;
-            }
-        }
-
         async function runPingTest() {
             if (!activeList.length) return showToast('سروری برای تست وجود ندارد');
 
@@ -693,40 +759,66 @@ http://45.12.33.10:8080#UK-HTTP
             btn.disabled = true;
             btn.classList.add('opacity-60');
 
+            // شروع مجدد نشست: ابتدا سالم‌های قبلی پاک می‌شوند تا برای این کاربر از نو ثبت شوند
+            sessionStorage.removeItem(SESSION_HEALTHY_KEY);
+            pingTestedInSession = true;
+            allServers.forEach(s => { s.ping = null; });
             activeList.forEach(s => { s.ping = 'testing'; });
+            statusText.textContent = 'در حال دریافت نتایج پینگ از سرور...';
             renderServersList();
 
-            let completed = 0;
-            let healthy = 0;
-            const concurrency = 25;
-            let index = 0;
+            const byUri = new Map();
+            const byHostPort = new Map();
 
-            async function worker() {
-                while (index < activeList.length) {
-                    const srv = activeList[index++];
-                    const res = await measureSingleHost(srv.hostPort, 1800);
-                    srv.ping = res;
-                    completed++;
-                    if (typeof res === 'number') healthy++;
-
-                    if (completed % 20 === 0 || completed === activeList.length) {
-                        statusText.textContent = `تست شده: ${completed} از ${activeList.length} (سالم: ${healthy})`;
-                        renderServersList();
+            try {
+                const res = await fetch(PING_RESULTS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const list = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
+                    for (const item of list) {
+                        if (!item || typeof item !== 'object') continue;
+                        const delay = isValidPing(item.delay) ? Math.round(item.delay) : false;
+                        if (item.uri) byUri.set(String(item.uri).trim(), delay);
+                        if (item.host && item.port) byHostPort.set(`${String(item.host).trim().toLowerCase()}:${item.port}`, delay);
                     }
                 }
+            } catch (e) {
+                console.error('Error loading ping_results.json:', e);
             }
 
-            await Promise.all(Array.from({ length: Math.min(concurrency, activeList.length) }, worker));
+            const healthyUrisInSession = [];
+
+            allServers.forEach(srv => {
+                const u = srv.uri.trim();
+                const hp = srv.hostPort.trim().toLowerCase();
+                let pingVal = false;
+                if (byUri.has(u)) {
+                    pingVal = byUri.get(u);
+                } else if (byHostPort.has(hp)) {
+                    pingVal = byHostPort.get(hp);
+                }
+                srv.ping = pingVal;
+                if (isValidPing(pingVal)) {
+                    healthyUrisInSession.push(u);
+                }
+            });
+
+            saveSessionHealthyList(healthyUrisInSession);
+
+            let healthyInActive = 0;
+            activeList.forEach(srv => {
+                if (isValidPing(srv.ping)) healthyInActive++;
+            });
 
             activeList.sort((a, b) => {
-                if (typeof a.ping === 'number' && typeof b.ping === 'number') return a.ping - b.ping;
-                if (typeof a.ping === 'number') return -1;
-                if (typeof b.ping === 'number') return 1;
+                if (isValidPing(a.ping) && isValidPing(b.ping)) return a.ping - b.ping;
+                if (isValidPing(a.ping)) return -1;
+                if (isValidPing(b.ping)) return 1;
                 return 0;
             });
 
             renderServersList();
-            statusText.textContent = `پایان تست: ${healthy} سرور سالم از ${activeList.length}`;
+            statusText.textContent = `نتیجه این نشست: ${healthyInActive} سالم از ${activeList.length}`;
             btn.disabled = false;
             btn.classList.remove('opacity-60');
         }
