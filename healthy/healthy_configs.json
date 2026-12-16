@@ -1,0 +1,61 @@
+const SESSION_HEALTHY_KEY = "freenetvt_session_healthy_v1";
+
+function clearSessionHealthy() {
+  sessionStorage.removeItem(SESSION_HEALTHY_KEY);
+  // اگر نمایش وضعیت یا شمارنده سالم‌ها در صفحه داری، اینجا صفرش کن
+}
+
+function getSessionHealthy() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_HEALTHY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(u => typeof u === "string" && u.trim().length > 0) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveSessionHealthy(healthyUris) {
+  const uniqueList = Array.from(new Set(healthyUris.map(u => String(u || "").trim()).filter(Boolean)));
+  sessionStorage.setItem(SESSION_HEALTHY_KEY, JSON.stringify(uniqueList));
+  return uniqueList;
+}
+
+async function startFreshPingSession(jsonUrl = "./ping_results.json") {
+  // 1. اول سالم‌های قبلی را خالی می‌کنیم تا تست از نو شروع شود
+  clearSessionHealthy();
+
+  try {
+    const res = await fetch(jsonUrl + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
+
+    const healthyOnly = [];
+    for (const item of list) {
+      if (!item || typeof item !== "object") continue;
+      const delay = item.delay;
+      const uri = String(item.uri || "").trim();
+      if (typeof delay === "number" && Number.isFinite(delay) && delay > 0 && uri) {
+        healthyOnly.push(uri);
+      }
+    }
+
+    // 2. فقط سالم‌های این دور را در نشستِ همین کاربر ذخیره می‌کنیم
+    return saveSessionHealthy(healthyOnly);
+  } catch (err) {
+    console.error("خطا در شروع تست پینگ جدید:", err);
+    return [];
+  }
+}
+
+async function copyCurrentSessionHealthy() {
+  const healthyList = getSessionHealthy();
+  if (!healthyList.length) {
+    alert("ابتدا تست پینگ بگیرید یا کانفیگ سالمی برای این دور ثبت نشده است.");
+    return;
+  }
+  await navigator.clipboard.writeText(healthyList.join("\n"));
+  alert(`${healthyList.length} کانفیگ سالم کپی شد.`);
+}
