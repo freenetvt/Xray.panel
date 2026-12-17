@@ -34,23 +34,20 @@
     <!-- ==================== صفحه اصلی پنل Xray ==================== -->
     <div id="home-view">
         <header class="flex items-center justify-between px-5 pt-6 pb-4 gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <button onclick="goHome()" title="صفحه اصلی" class="tap-effect shrink-0 w-10 h-10 rounded-2xl card-dark flex items-center justify-center text-purple-300 hover:text-white">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                </button>
-                <div class="min-w-0">
-                    <h1 class="text-base font-bold tracking-wide text-white leading-tight truncate" dir="ltr">Xray.panel</h1>
-                    <p class="text-xs text-gray-400 font-light mt-0.5" dir="ltr">Secure & Fast</p>
-                </div>
-                <button onclick="goHome()" class="tap-effect shrink-0 flex items-center gap-1 bg-white/10 text-gray-200 text-[11px] font-bold px-2.5 py-1.5 rounded-full border border-white/10">
-                    <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                    <span>صفحه اصلی</span>
-                </button>
+            <div class="min-w-0">
+                <h1 class="text-base font-bold tracking-wide text-white leading-tight truncate" dir="ltr">Xray.panel</h1>
+                <p id="panel-update-badge" class="text-[11px] text-emerald-300/90 mt-0.5 truncate" dir="ltr">Loading...</p>
             </div>
 
-            <button onclick="fetchAndParseConfigs(this)" class="tap-effect shrink-0 w-11 h-11 rounded-2xl card-dark flex items-center justify-center text-gray-300 hover:text-white">
-                <i data-lucide="rotate-cw" class="w-5 h-5 transition-transform duration-500"></i>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="https://freenetvt.github.io/" class="tap-effect shrink-0 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-[11px] font-bold px-3 py-2 rounded-full shadow-lg shadow-amber-500/20">
+                    <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
+                    <span>ورود به پنل مدیریت</span>
+                </a>
+                <button onclick="fetchAndParseConfigs(this)" title="به‌روزرسانی صفحه" class="tap-effect shrink-0 w-10 h-10 rounded-2xl card-dark flex items-center justify-center text-gray-300 hover:text-white">
+                    <i data-lucide="rotate-cw" class="w-5 h-5 transition-transform duration-500"></i>
+                </button>
+            </div>
         </header>
 
         <main class="px-5 space-y-6">
@@ -63,7 +60,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="text-base font-bold text-white"><span id="total-count">0</span> سرور موجود</div>
-                        <div class="text-xs text-gray-400 mt-0.5">آخرین به‌روزرسانی: <span id="last-update" dir="ltr">right now</span></div>
+                        <div class="text-xs text-gray-400 mt-0.5">به‌روزرسانی: <span id="last-update" dir="ltr">--:--</span></div>
                     </div>
                 </div>
                 <a href="https://freenetvt.github.io/" class="tap-effect shrink-0 flex items-center gap-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-[11px] font-bold px-3 py-2 rounded-full shadow-lg shadow-amber-500/20">
@@ -198,7 +195,6 @@
             </section>
 
             <footer class="pt-2 pb-4 flex flex-col items-center justify-center text-center gap-2">
-                <button onclick="goHome()" class="text-xs font-bold text-purple-300 hover:text-white underline">بازگشت به صفحه اصلی</button>
                 <a href="https://freenetvt.github.io/" class="tap-effect inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-gray-900 text-xs font-bold px-4 py-2 rounded-full shadow-lg shadow-amber-500/20">
                     <i data-lucide="crown" class="w-3.5 h-3.5 fill-gray-900"></i>
                     <span>ورود به پنل مدیریت</span>
@@ -321,8 +317,7 @@
                     این پنل برای دسترسی سریع، دسته‌بندی‌شده و رایگان به سرورها و پروکسی‌های امن (VMess, VLESS, Trojan, Shadowsocks) و عمومی طراحی شده است.
                 </p>
                 <div class="pt-2 flex justify-center gap-2">
-                    <button onclick="goHome()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">صفحه اصلی</button>
-                    <a href="https://freenetvt.github.io/" class="px-4 py-2 rounded-xl bg-white/10 text-gray-200 text-xs font-bold">ورود به پنل مدیریت</a>
+                    <a href="https://freenetvt.github.io/" class="px-4 py-2 rounded-xl bg-amber-500 text-gray-900 text-xs font-bold">ورود به پنل مدیریت</a>
                 </div>
             </section>
         </main>
@@ -353,6 +348,7 @@
     <script>
         lucide.createIcons();
 
+        const MANAGEMENT_PANEL_URL = 'https://freenetvt.github.io/';
         const CONFIG_SOURCES = ['./sub2.txt'];
         const HEALTHY_JSON_URL = './healthy/healthy_configs.json';
         const PING_JSON_URL = './ping_results.json';
@@ -376,6 +372,18 @@ http://45.12.33.10:8080#UK-HTTP
         let onlyHealthyMode = false;
         let favorites = JSON.parse(localStorage.getItem('freenetvt_xray_favs') || '[]');
 
+        function formatPanelDateTime(dateInput) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            if (isNaN(d.getTime())) return null;
+            const pad = (n) => String(n).padStart(2, '0');
+            const hh = pad(d.getHours());
+            const mm = pad(d.getMinutes());
+            const dd = pad(d.getDate());
+            const mo = pad(d.getMonth() + 1);
+            const yyyy = d.getFullYear();
+            return `${hh}:${mm} ${dd}-${mo}-${yyyy}`;
+        }
+
         function isValidConfigLine(line) {
             if (typeof line !== 'string') return false;
             const s = line.trim();
@@ -384,9 +392,7 @@ http://45.12.33.10:8080#UK-HTTP
         }
 
         function clearSessionHealthy() {
-            try {
-                sessionStorage.removeItem(SESSION_HEALTHY_KEY);
-            } catch (_) {}
+            try { sessionStorage.removeItem(SESSION_HEALTHY_KEY); } catch (_) {}
         }
 
         function getSessionHealthy() {
@@ -409,9 +415,7 @@ http://45.12.33.10:8080#UK-HTTP
                         .filter(isValidConfigLine)
                 )
             );
-            try {
-                sessionStorage.setItem(SESSION_HEALTHY_KEY, JSON.stringify(cleanList));
-            } catch (_) {}
+            try { sessionStorage.setItem(SESSION_HEALTHY_KEY, JSON.stringify(cleanList)); } catch (_) {}
             return cleanList;
         }
 
@@ -420,9 +424,7 @@ http://45.12.33.10:8080#UK-HTTP
                 const res = await fetch(jsonUrl + '?t=' + Date.now(), { cache: 'no-store' });
                 if (!res.ok) return [];
                 const data = await res.json();
-                const list = Array.isArray(data)
-                    ? data
-                    : (Array.isArray(data?.results) ? data.results : []);
+                const list = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : []);
                 const healthyOnly = [];
                 for (const item of list) {
                     if (!item || typeof item !== 'object') continue;
@@ -488,17 +490,68 @@ http://45.12.33.10:8080#UK-HTTP
             return `${uri.split('#')[0]}#${encodeURIComponent(tag)}`;
         }
 
+        async function fetchManagementPanelTime() {
+            const badgeEl = document.getElementById('panel-update-badge');
+            const bust = `?t=${Date.now()}&r=${Math.random().toString(36).slice(2, 7)}`;
+
+            try {
+                const res = await fetch(MANAGEMENT_PANEL_URL + bust, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Panel fetch failed');
+
+                const htmlText = await res.text();
+                const match = htmlText.match(/\b([0-2]\d:[0-5]\d\s+\d{2}-\d{2}-\d{4})\b/);
+                if (match && match[1]) {
+                    if (badgeEl) badgeEl.textContent = match[1];
+                    return match[1];
+                }
+
+                const lm = res.headers.get('last-modified');
+                const formattedHeader = lm ? formatPanelDateTime(lm) : null;
+                if (formattedHeader) {
+                    if (badgeEl) badgeEl.textContent = formattedHeader;
+                    return formattedHeader;
+                }
+            } catch (_) {}
+
+            try {
+                const apiUrl = 'https://api.github.com/repos/freenetvt/Freenetvt.github.io/commits?per_page=1&_=' + Date.now();
+                const apiRes = await fetch(apiUrl, { cache: 'no-store' });
+                if (apiRes.ok) {
+                    const commits = await apiRes.json();
+                    const isoDate = commits?.[0]?.commit?.committer?.date || commits?.[0]?.commit?.author?.date;
+                    const formattedApi = isoDate ? formatPanelDateTime(isoDate) : null;
+                    if (formattedApi) {
+                        if (badgeEl) badgeEl.textContent = formattedApi;
+                        return formattedApi;
+                    }
+                }
+            } catch (_) {}
+
+            if (badgeEl) badgeEl.textContent = '--:--';
+            return null;
+        }
+
         async function fetchAndParseConfigs(btn = null) {
-            if (btn) btn.querySelector('svg').style.transform = 'rotate(360deg)';
+            if (btn && btn.querySelector('svg')) {
+                btn.querySelector('svg').style.transform = 'rotate(360deg)';
+            }
+
             let rawText = '';
 
             for (const url of CONFIG_SOURCES) {
                 try {
-                    const res = await fetch(url + '?t=' + Date.now());
+                    const bustUrl = `${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 7)}`;
+                    const res = await fetch(bustUrl, { cache: 'no-store' });
                     if (res.ok) {
                         let text = await res.text();
-                        if (!text.includes('://')) {
-                            try { text = atob(text.trim()); } catch (e) {}
+                        const cleaned = text.trim();
+                        if (!cleaned.includes('://') && cleaned.length > 0) {
+                            try {
+                                const binStr = atob(cleaned.replace(/\s+/g, ''));
+                                const decoded = decodeURIComponent(escape(binStr));
+                                if (decoded.includes('://')) text = decoded;
+                                else text = binStr;
+                            } catch (e) {}
                         }
                         rawText += '\n' + text;
                     }
@@ -508,12 +561,19 @@ http://45.12.33.10:8080#UK-HTTP
             if (!rawText.trim()) rawText = SAMPLE_CONFIGS;
             parseLines(rawText);
             updateCounts();
-            document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
-            if (btn) {
-                setTimeout(() => btn.querySelector('svg').style.transform = 'rotate(0deg)', 500);
-                showToast('لیست سرورها به‌روزرسانی شد');
+            const panelTime = await fetchManagementPanelTime();
+            const lastUpd = document.getElementById('last-update');
+            if (lastUpd) {
+                lastUpd.textContent = panelTime || formatPanelDateTime(new Date());
             }
+
+            if (btn && btn.querySelector('svg')) {
+                setTimeout(() => {
+                    btn.querySelector('svg').style.transform = 'rotate(0deg)';
+                }, 500);
+            }
+            if (btn) showToast('لیست سرورها به‌روزرسانی شد');
         }
 
         function parseLines(text) {
@@ -742,7 +802,10 @@ http://45.12.33.10:8080#UK-HTTP
         }
 
         function copySubUrl() {
-            const subUrl = location.origin + location.pathname.replace(/xray\.html$/i, 'sub2.txt');
+            const baseDir = location.pathname.endsWith('/')
+                ? location.pathname
+                : location.pathname.replace(/[^/]+$/, '');
+            const subUrl = `${location.origin}${baseDir}sub2.txt`;
             navigator.clipboard?.writeText(subUrl).catch(() => {});
             showToast('لینک سابسکریپشن کپی شد');
         }
