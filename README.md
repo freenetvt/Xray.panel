@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/search-lens.svg" alt="ذره‌بین جستجو پنل ایکس‌ری Freenetvt" width="240" />
+
 # ⚡ پنل ایکس‌ری (Xray Panel) | Freenetvt
 ### دسترسی سریع، امن و پایدار به رابط کاربری اختصاصی Xray
 
@@ -24,9 +26,9 @@
 
 ---
 
-## 🌐 سایر پروژه‌های مجموعه Freenetvt
+## 🌐 سایر پروژه‌های متصل در پنل مدیریت
 
-از طریق پنل مدیریت مرکزی یا لینک‌های زیر به سایر بخش‌ها دسترسی داشته باشید:
+از طریق پنل مدیریت مرکزی یا لینک‌های زیر به سایر بخش‌های **Freenetvt** دسترسی داشته باشید:
 * [پنل مدیریت مرکزی](https://freenetvt.github.io/)
 * [پنل سینگ‌باکس (sing-box)](https://freenetvt.github.io/singbox/)
 * [بخش اوپن‌وی‌پی‌ان (OpenVPN-)](https://github.com/freenetvt/OpenVPN-)
@@ -39,3 +41,7 @@
 ## 📞 ارتباط با ما
 * 📢 [عضویت در کانال تلگرام Freenetvt](https://t.me/Freenetvt)
 * 💬 [ورود به گروه پشتیبانی Freenetvtm](https://t.me/Freenetvtm)
+
+<div align="center">
+  <sub style="color: #64748b;">امنیت شما برای ما مهم است | Freenetvt Xray Panel</sub>
+</div>
